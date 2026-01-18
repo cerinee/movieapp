@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VibeFlix</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><circle cx='50' cy='50' r='50' fill='%230066cc'/><circle cx='50' cy='50' r='40' fill='none' stroke='white' stroke-width='3'/><polygon points='42,35 42,65 65,50' fill='white'/></svg>">
+
+  <style>
+    :root {
+      --bg-color: #0f0f14;
+      --card-bg: #1c1c26;
+      --accent: #0066cc;
+      --text-main: #ffffff;
+      --text-muted: #b3b3c2;
+      --glow: 0 0 15px rgba(0, 102, 204, 0.6);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', sans-serif;
+    }
+
+    body {
+      background: var(--bg-color);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 1.5rem;
+    }
+
+    /* Header */
+    header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    header h1 {
+      font-size: 2.2rem;
+      letter-spacing: 2px;
+      color: var(--accent);
+      text-shadow: var(--glow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    header h1::before {
+      content: "●";
+      font-size: 1.5rem;
+    }
+
+    /* Search */
+    .search-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 2rem;
+    }
+
+    #searchInput {
+      width: 100%;
+      max-width: 400px;
+      padding: 0.8rem 1rem;
+      border-radius: 30px;
+      border: none;
+      outline: none;
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-size: 1rem;
+      transition: box-shadow 0.3s ease;
+    }
+
+    #searchInput:focus {
+      box-shadow: var(--glow);
+    }
+
+    /* Controls Container */
+    .controls-container {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    .sort-container {
+      display: flex;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .sort-container label {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+      white-space: nowrap;
+    }
+
+    .sort-container select {
+      padding: 0.6rem 1rem;
+      border-radius: 20px;
+      border: 2px solid var(--accent);
+      background: var(--card-bg);
+      color: var(--text-main);
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: box-shadow 0.3s ease;
+    }
+
+    .sort-container select:focus {
+      outline: none;
+      box-shadow: var(--glow);
+    }
+
+    .sort-container select:hover {
+      box-shadow: 0 0 10px rgba(255, 78, 205, 0.4);
+    }
+
+    /* Loading Spinner */
+    @keyframes spin {
+      0% {
+        transform: rotate(0deg);
+      }
+      100% {
+        transform: rotate(360deg);
+      }
+    }
+
+    .loading-spinner {
+      display: inline-block;
+      width: 40px;
+      height: 40px;
+      border: 4px solid rgba(255, 78, 205, 0.2);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin-right: 10px;
+    }
+
+    .loading-container {
+      grid-column: 1/-1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 3rem;
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    /* Fade-in Animation */
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Click/Press Animation */
+    @keyframes clickPulse {
+      0% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(0.95);
+      }
+      100% {
+        transform: scale(1);
+      }
+    }
+
+    /* Movie Grid */
+    .movie-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.5rem;
+    }
+
+    .no-results {
+      grid-column: 1/-1;
+      text-align: center;
+      color: var(--text-muted);
+      padding: 2rem;
+      font-size: 1.1rem;
+    }
+
+    .movie-card {
+      background: var(--card-bg);
+      border-radius: 16px;
+      overflow: hidden;
+      cursor: pointer;
+      transition: transform 0.3s ease, box-shadow 0.3s ease, filter 0.2s ease;
+      border: 2px solid transparent;
+      display: flex;
+      flex-direction: column;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    .movie-card:active {
+      animation: clickPulse 0.3s ease-out;
+      filter: brightness(1.15);
+    }
+
+    .movie-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      box-shadow: var(--glow);
+      border-color: var(--accent);
+    }
+
+    .movie-card:focus {
+      outline: none;
+      box-shadow: var(--glow);
+      border-color: var(--accent);
+    }
+
+    .movie-card img {
+      width: 100%;
+      height: 400px;
+      object-fit: cover;
+      background: linear-gradient(135deg, rgba(0, 102, 204, 0.1), rgba(0, 102, 204, 0.05));
+    }
+
+    .movie-info {
+      padding: 0.8rem;
+      flex-grow: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .movie-title {
+      font-size: 1rem;
+      margin-bottom: 0.3rem;
+      font-weight: 600;
+      word-break: break-word;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+    }
+
+    .movie-rating {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin-top: auto;
+    }
+
+    .movie-year {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-top: 0.2rem;
+    }
+
+    /* Desktop enhancement */
+    @media (min-width: 768px) {
+      header h1 {
+        font-size: 2.8rem;
+      }
+    }
+
+    /* Footer */
+    footer {
+      text-align: center;
+      margin-top: 3rem;
+      padding-top: 2rem;
+      border-top: 1px solid rgba(0, 102, 204, 0.2);
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    footer p {
+      margin: 0.5rem 0;
+    }
+
+    footer a {
+      color: var(--accent);
+      text-decoration: none;
+      transition: text-shadow 0.3s ease;
+    }
+
+    footer a:hover {
+      text-shadow: var(--glow);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Header -->
+  <header>
+    <h1 id="appTitle">VibeFlix</h1>
+    <p style="color: var(--text-muted); font-size: 0.9rem; margin-top: 0.5rem;">Discover amazing movies</p>
+  </header>
+
+  <!-- Search and Sort Controls -->
+  <div class="search-container">
+    <input
+      type="text"
+      id="searchInput"
+      placeholder="Search for movies..."
+      aria-label="Search for movies by title"
+    />
+  </div>
+
+  <div class="controls-container">
+    <div class="sort-container">
+      <label for="sortSelect">Sort by:</label>
+      <select id="sortSelect" aria-label="Sort movies by rating or year">
+        <option value="relevance">Relevance</option>
+        <option value="rating-high">Rating (High to Low)</option>
+        <option value="rating-low">Rating (Low to High)</option>
+        <option value="year-new">Year (Newest)</option>
+        <option value="year-old">Year (Oldest)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Movie Grid -->
+  <section class="movie-grid" id="movieGrid" role="main" aria-label="Movie results grid">
+  </section>
+
+  <script>
+    const API_KEY = '4e167959';
+    const API_URL = 'https://www.omdbapi.com/';
+    const movieGrid = document.getElementById('movieGrid');
+    const searchInput = document.getElementById('searchInput');
+    const sortSelect = document.getElementById('sortSelect');
+    let allMovies = []; // Store all fetched movies
+
+    // Function to fetch movies from OMDb API
+    async function searchMovies(query) {
+      if (!query.trim()) {
+        // Show previous results instead of clearing
+        if (allMovies.length > 0) {
+          displayMovies(allMovies);
+        } else {
+          movieGrid.innerHTML = '';
+        }
+        return;
+      }
+
+      try {
+        movieGrid.innerHTML = '<div class="loading-container"><span class="loading-spinner"></span>Loading movies...</div>';
+        const response = await fetch(`${API_URL}?apikey=${API_KEY}&s=${encodeURIComponent(query)}&type=movie`);
+        const data = await response.json();
+
+        if (data.Response === 'True' && data.Search) {
+          // Fetch detailed info for each movie to get ratings
+          const detailedMovies = await Promise.all(
+            data.Search.map(async (movie) => {
+              try {
+                const detailResponse = await fetch(`${API_URL}?apikey=${API_KEY}&i=${movie.imdbID}`);
+                const detailData = await detailResponse.json();
+                return {
+                  ...movie,
+                  imdbRating: detailData.imdbRating || 'N/A'
+                };
+              } catch (e) {
+                return { ...movie, imdbRating: 'N/A' };
+              }
+            })
+          );
+          allMovies = detailedMovies;
+          sortSelect.value = 'relevance'; // Reset sort dropdown
+          applySorting();
+        } else {
+          movieGrid.innerHTML = '<div class="no-results">No movies found. Try another search!</div>';
+          allMovies = [];
+        }
+      } catch (error) {
+        console.error('Error fetching movies:', error);
+        movieGrid.innerHTML = '<div class="no-results">Error fetching movies. Please check your connection and try again.</div>';
+        allMovies = [];
+      }
+    }
+
+    // Function to sort movies
+    function applySorting() {
+      const sortValue = sortSelect.value;
+      let sortedMovies = [...allMovies];
+
+      switch (sortValue) {
+        case 'rating-high':
+          sortedMovies.sort((a, b) => {
+            const ratingA = parseFloat(a.imdbRating) || 0;
+            const ratingB = parseFloat(b.imdbRating) || 0;
+            return ratingB - ratingA;
+          });
+          break;
+        case 'rating-low':
+          sortedMovies.sort((a, b) => {
+            const ratingA = parseFloat(a.imdbRating) || 0;
+            const ratingB = parseFloat(b.imdbRating) || 0;
+            return ratingA - ratingB;
+          });
+          break;
+        case 'year-new':
+          sortedMovies.sort((a, b) => {
+            const yearA = parseInt(a.Year) || 0;
+            const yearB = parseInt(b.Year) || 0;
+            return yearB - yearA;
+          });
+          break;
+        case 'year-old':
+          sortedMovies.sort((a, b) => {
+            const yearA = parseInt(a.Year) || 0;
+            const yearB = parseInt(b.Year) || 0;
+            return yearA - yearB;
+          });
+          break;
+        case 'relevance':
+        default:
+          // Keep original order
+          break;
+      }
+
+      displayMovies(sortedMovies);
+    }
+
+    // Function to display movies in the grid
+    function displayMovies(movies) {
+      if (!movies || movies.length === 0) {
+        movieGrid.innerHTML = '<div class="no-results">No movies to display.</div>';
+        return;
+      }
+
+      movieGrid.innerHTML = '';
+      movies.forEach(movie => {
+        const movieCard = document.createElement('div');
+        movieCard.className = 'movie-card';
+        movieCard.tabIndex = 0;
+        movieCard.role = 'article';
+        movieCard.setAttribute('aria-label', `${movie.Title}, ${movie.Year}`);
+
+        const posterUrl = movie.Poster !== 'N/A' ? movie.Poster : 'https://via.placeholder.com/300x450?text=No+Poster';
+        const hasRating = movie.imdbRating && movie.imdbRating !== 'N/A' && !isNaN(parseFloat(movie.imdbRating));
+        const rating = hasRating ? `⭐ ${movie.imdbRating}/10` : '⭐ N/A';
+        const year = movie.Year || 'Unknown';
+
+        movieCard.innerHTML = `
+          <img 
+            src="${posterUrl}" 
+            alt="${movie.Title} Poster" 
+            loading="lazy"
+            onerror="this.src='https://via.placeholder.com/300x450?text=No+Poster'"
+          >
+          <div class="movie-info">
+            <h3 class="movie-title" title="${movie.Title}">${escapeHtml(movie.Title)}</h3>
+            <p class="movie-rating" aria-label="Rating: ${rating}">${rating}</p>
+            <p class="movie-year">${year}</p>
+          </div>
+        `;
+
+        // Keyboard support for Enter/Space
+        movieCard.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            // Add click handling if needed
+          }
+        });
+
+        movieGrid.appendChild(movieCard);
+      });
+    }
+
+    // Helper function to escape HTML
+    function escapeHtml(text) {
+      const div = document.createElement('div');
+      div.textContent = text;
+      return div.innerHTML;
+    }
+
+    // Search on input with debouncing
+    let searchTimeout;
+    searchInput.addEventListener('input', (e) => {
+      clearTimeout(searchTimeout);
+      searchTimeout = setTimeout(() => {
+        searchMovies(e.target.value);
+      }, 500);
+    });
+
+    // Sort dropdown change
+    sortSelect.addEventListener('change', applySorting);
+
+    // Initial search
+    searchMovies('movie');
+  </script>
+
+  <!-- Footer -->
+  <footer>
+    <p>© 2026 VibeFlix. Discover amazing movies.</p>
+    <p>Powered by <a href="https://www.omdbapi.com/" target="_blank" rel="noopener noreferrer">OMDb API</a></p>
+  </footer>
+
+</body>
+</html>
